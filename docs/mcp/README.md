@@ -37,7 +37,12 @@ summary falls back to a key-only stub (field names plus identifier values) and l
 | --- | --- |
 | Model may call | `weather_places_interpret`, `weather_geocode`, `weather_places_preview`, `weather_place_set`, `weather_locations_review`, `weather_product_offers`, `weather_assess`, `weather_plan`, `plan_inspect`, `job_inspect`, `job_outputs`, `artifact_inspect`, `weather_data_describe`, `weather_visualization_capabilities`, `weather_visualize` |
 | Host on a person's action | `weather_submit`, `job_cancel`, `job_retry_failed`, `weather_export_compact`, `epw_upload`, `epw_register_path`, `weather_data_page` |
-| Legacy | `weather_discover` (planning discovers internally), `weather_fetch`, `weather_inspect` |
+
+The v0.1 aliases were retired on 2026-11-30. Use `weather_product_offers` or `weather_assess`
+instead of `weather_discover` (planning discovers candidates itself; REST `/v1/weather/discover`
+and the Python service keep raw discovery), `weather_plan` then `weather_submit` by hash instead of
+`weather_fetch` (a plan sent inline can no longer be submitted), and `job_inspect` or
+`artifact_inspect` instead of `weather_inspect`.
 
 The openepw chat's own agent mode adds host ask-tools that open forms (`review_location`,
 `choose_products`, `ask_text`, `ask_choice`, `request_map_input`, `request_upload`,
@@ -63,7 +68,7 @@ or authorization token. Large EPWs and ZIPs are never inline tool results.
 
 ## Approval
 
-`weather_submit`, the legacy `weather_fetch` and `job_retry_failed` ask the client to confirm
+`weather_submit` and `job_retry_failed` ask the client to confirm
 with the person through MCP elicitation before any provider retrieval. A retry prompt names
 the failed job and the original job's plan hash. The prompt also lists the data gaps nobody has
 decided, for the outputs that would run, and says those values stay missing if approved. Validation that cannot start anything runs

@@ -45,10 +45,6 @@ DESCRIPTIONS: dict[str, str] = {
         "Compare catalog eligibility, evidence dates and unknowns for a weather request without "
         "retrieval. Use to explain why a source is or is not eligible. Do not use it for future weather "
         "(suspended) and do not treat 'supported' as complete data."),
-    "weather_discover": (
-        "Legacy discovery of source candidates and catalog alternatives for a weather request; "
-        "weather_plan already runs discovery. Use only when an external client needs raw candidates. Do "
-        "not use it to choose products for a person; use weather_product_offers."),
     "weather_plan": (
         "Store an immutable weather plan for reviewed locations, chosen products and explicit years or "
         "dates; returns plan_hash, outputs, batch rows, warnings, estimated source calls and gap_rows "
@@ -107,11 +103,4 @@ DESCRIPTIONS: dict[str, str] = {
         "Host tool: build a checksummed compact ZIP of a completed job's outputs with its mapping. Use "
         "when the person asks for an export. Do not export without that request; export does not grant "
         "redistribution rights."),
-    "weather_fetch": (
-        "Legacy alias: store an inline weather plan and submit it with the same person confirmation as "
-        "weather_submit. Use only from v0.1 clients. Do not use it in new clients; plan with weather_plan "
-        "and submit by hash."),
-    "weather_inspect": (
-        "Legacy alias for job_inspect (job_id) or artifact_inspect (artifact_id). Use only from v0.1 "
-        "clients. Do not use it in new clients."),
 }

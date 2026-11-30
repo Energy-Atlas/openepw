@@ -75,6 +75,6 @@ def test_weather_requests_accept_a_full_preview_of_points(tmp_path):
     request = {"locations": [{"lat": 40 + index / 1000, "lon": -105} for index in range(60)],
                "start": "2024-01-01", "end": "2024-01-01"}
     try:
-        _call(server, "weather_discover", request=request)
+        _call(server, "weather_plan", request=request)
     except ToolError as error:        # provider stubs may fail; the point cap must not
         assert "RESOURCE_LIMIT" not in str(error)

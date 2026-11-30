@@ -31,10 +31,7 @@ def test_mcp_tool_surface_and_core_plan(tmp_path):
     tools = asyncio.run(server.list_tools())
     assert {t.name for t in tools} >= {
         "weather_geocode",
-        "weather_discover",
         "weather_plan",
-        "weather_fetch",
-        "weather_inspect",
         "epw_upload",
     }
     result = asyncio.run(

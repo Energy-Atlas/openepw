@@ -1,4 +1,4 @@
-"""Which tools a model may call, which the host calls on a person's action, which are legacy."""
+"""Which tools a model may call, and which the host calls on a person's action."""
 
 MODEL_TOOLS = frozenset({
     "weather_places_interpret", "weather_geocode", "weather_places_preview", "weather_place_set",
@@ -10,4 +10,3 @@ HOST_TOOLS = frozenset({
     "weather_submit", "job_cancel", "job_retry_failed", "weather_export_compact",
     "epw_upload", "epw_register_path", "weather_data_page",
 })
-LEGACY_TOOLS = frozenset({"weather_discover", "weather_fetch", "weather_inspect"})

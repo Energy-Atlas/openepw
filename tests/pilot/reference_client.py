@@ -218,11 +218,9 @@ class ReferenceAgent:
             request["providers"] = [intent.provider.casefold()]
         if intent.product_id:
             request["product_id"] = intent.product_id
-        discovery = await self._call("weather_discover", request=request)
-        statuses = {
-            option.get("eligibility", {}).get("status")
-            for option in discovery.get("availability", {}).get("options", [])
-        }
+        assessed = await self._call("weather_assess", query={"kind": "weather", "request": request})
+        options = assessed.get("options", [])
+        statuses = {option.get("eligibility", {}).get("status") for option in options}
         assessment = ("Catalog support is eligible only to try retrieval; "
                       "retrieved quality requires QC.")
         if "unknown" in statuses:
@@ -230,15 +228,10 @@ class ReferenceAgent:
         if "unsupported" in statuses or "excluded" in statuses:
             assessment += " Some alternatives are unsupported."
         candidate_sources = list(dict.fromkeys(
-            candidate.get("source", {}).get("provider", "unknown")
-            for candidate in discovery.get("candidates", [])[:10]
+            option.get("product", {}).get("provider", "unknown") for option in options[:10]
         ))
         if len(candidate_sources) > 1:
             assessment += " Source alternatives: " + ", ".join(candidate_sources) + "."
-        if any(candidate.get("source", {}).get("provisional") or
-               candidate.get("missing_fields")
-               for candidate in discovery.get("candidates", [])):
-            assessment += " Some discovered alternatives have provisional identity or missing coverage/fields."
         plan = await self._call("weather_plan", request=request)
         self.plan_hash = plan["plan_hash"]
         self._persist()

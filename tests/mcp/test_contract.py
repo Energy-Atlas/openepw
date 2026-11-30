@@ -14,12 +14,12 @@ def test_stage4_tool_contract(tmp_path):
     server = create_server(WeatherService(RuntimeConfig(data_root=tmp_path)))
     names = {tool.name for tool in asyncio.run(server.list_tools())}
     assert {
-        "weather_geocode", "weather_assess", "weather_discover", "weather_plan",
+        "weather_geocode", "weather_assess", "weather_plan",
         "plan_inspect", "epw_upload", "epw_register_path",
         "weather_submit", "job_inspect", "job_cancel",
         "job_retry_failed", "artifact_inspect", "weather_export_compact",
-        "weather_fetch", "weather_inspect",
     } <= names
+    assert not names & {"weather_discover", "weather_fetch", "weather_inspect"}    # retired 2026-11-30
 
 
 def test_invalid_input_has_safe_code(tmp_path):
@@ -44,7 +44,7 @@ def _error(excinfo):
 def test_dict_parameters_publish_inlined_field_schemas(tmp_path):
     server = create_server(WeatherService(RuntimeConfig(data_root=tmp_path)))
     tools = {tool.name: tool for tool in asyncio.run(server.list_tools())}
-    for name, field in (("weather_plan", "request"), ("weather_discover", "request"),
+    for name, field in (("weather_plan", "request"),
                         ("weather_assess", "query"), ("weather_place_set", "query"),
                         ("weather_visualize", "request")):
         schema = tools[name].inputSchema["properties"][field]
@@ -89,14 +89,14 @@ def test_results_carry_a_summary_and_structured_data(tmp_path):
 
 
 def test_every_registered_tool_has_exactly_one_access_class(tmp_path):
-    from openepw.mcp.access import HOST_TOOLS, LEGACY_TOOLS, MODEL_TOOLS
+    from openepw.mcp.access import HOST_TOOLS, MODEL_TOOLS
 
     server = create_server(WeatherService(RuntimeConfig(data_root=tmp_path)))
     names = {tool.name for tool in asyncio.run(server.list_tools())}
-    assert names == MODEL_TOOLS | HOST_TOOLS | LEGACY_TOOLS
-    assert not (MODEL_TOOLS & HOST_TOOLS or MODEL_TOOLS & LEGACY_TOOLS or HOST_TOOLS & LEGACY_TOOLS)
+    assert names == MODEL_TOOLS | HOST_TOOLS
+    assert not MODEL_TOOLS & HOST_TOOLS
     assert "weather_submit" in HOST_TOOLS and "weather_plan" in MODEL_TOOLS
-    assert "job_retry_failed" in HOST_TOOLS and "weather_fetch" in LEGACY_TOOLS
+    assert "job_retry_failed" in HOST_TOOLS
 
 
 @pytest.mark.parametrize(("tool", "arguments", "field", "value"), [

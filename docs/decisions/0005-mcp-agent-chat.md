@@ -34,12 +34,17 @@ CLI is not exercised by the web, and web forms have no CLI counterpart.
 - The host enforces location review (including standard-time offsets), product
   choice and grounded years before planning, and plan approval before submit.
   Submit, cancel, retry, export and upload are not model tools.
-- `weather_submit`, the legacy `weather_fetch` alias and `job_retry_failed`
+- `weather_submit` and `job_retry_failed` (and, until 2026-11-30, the legacy `weather_fetch` alias)
   each require an MCP elicitation confirmation (for a retry, the confirmation
   names the failed job and its original plan hash). The openepw host answers it
   only for a recorded user approval; other clients show their own confirmation;
   clients without elicitation receive `APPROVAL_REQUIRED`. No model-callable
   approval token exists.
+
+- The v0.1 tools `weather_discover`, `weather_fetch` and `weather_inspect` were retired on
+  2026-11-30 (owner, outstanding-work item C9); see [the client contract](../mcp/README.md).
+  `weather_discover` was the only MCP tool that listed raw source candidates found outside the
+  catalog; outside clients now choose from `weather_product_offers` and `weather_assess`.
 
 ## Consequences
 

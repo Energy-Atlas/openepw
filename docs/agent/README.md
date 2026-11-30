@@ -285,7 +285,7 @@ once per point set (`LOOKUP_UNAPPROVED`): "Availability checked for Austin, Texa
 
 The host gatekeeper applies to every call:
 
-- submit, cancel, retry, export, upload and the legacy tools return `TOOL_NOT_ALLOWED`;
+- submit, cancel, retry, export and upload return `TOOL_NOT_ALLOWED`;
 - `weather_locations_review` and `weather_product_offers` return `USE_ASK_TOOL`, so a review
   always shows a form;
 - `weather_plan` is rewritten to the approved locations, chosen datasets and confirmed years,

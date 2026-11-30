@@ -14,11 +14,11 @@ from openepw.service import WeatherService
 
 TOOLS = {
     "weather_geocode", "weather_places_interpret", "weather_places_preview", "weather_place_set",
-    "weather_locations_review", "weather_product_offers", "weather_assess", "weather_discover",
+    "weather_locations_review", "weather_product_offers", "weather_assess",
     "weather_plan", "plan_inspect", "epw_upload", "epw_register_path", "weather_submit",
     "job_inspect", "job_outputs", "job_cancel", "job_retry_failed", "artifact_inspect",
     "weather_visualization_capabilities", "weather_data_describe", "weather_visualize",
-    "weather_data_page", "weather_export_compact", "weather_fetch", "weather_inspect",
+    "weather_data_page", "weather_export_compact",
 }
 
 
@@ -115,9 +115,8 @@ def _summary_cases(tmp_path):
         "weather_assess": {"options": [{"product": {"provider": "p", "dataset": "d"},
                                         "occurrence_index": 0, "eligibility": {"status": "listed"}}],
                            "issues": [{"code": "STALE"}]},
-        "weather_discover": {"candidates": [{"id": "c1", "source": {"provider": "p", "dataset": "d"}}]},
         "weather_plan": plan, "plan_inspect": {**plan, "offset": 0, "limit": 50},
-        "weather_submit": job, "weather_fetch": job, "job_inspect": job, "job_cancel": job,
+        "weather_submit": job, "job_inspect": job, "job_cancel": job,
         "job_retry_failed": job, "artifact_inspect": artifact,
         "job_outputs": {"job_id": "j1", "state": "partially_completed", "total": 2,
                         "counts": {"succeeded": 1, "failed": 1}, "outputs": [
@@ -125,7 +124,6 @@ def _summary_cases(tmp_path):
                              "status": "succeeded", "artifact_id": "art1", "issue_codes": []},
                             {"place": {"name": "Boston"}, "year": 2018, "provider": "openmeteo", "dataset": "era5",
                              "status": "failed", "artifact_id": None, "issue_codes": ["PROVIDER_ERROR"]}]},
-        "weather_inspect": artifact,
         "epw_upload": upload, "epw_register_path": upload,
         "weather_visualization_capabilities": service.visualization_capabilities(),
         "weather_data_describe": {"schema_version": "1", "sources": [
@@ -149,11 +147,6 @@ def test_every_registered_summary_runs_for_realistic_data(tmp_path, caplog):
             assert not text.startswith(f"{tool} result"), tool
             assert "98765" not in text, tool
     assert not caplog.records
-
-
-def test_weather_inspect_summarizes_a_job_when_it_has_a_state():
-    text = summarize("weather_inspect", _job_data(None))
-    assert text.startswith("job job1 ")
 
 
 def test_inline_schema_stops_at_a_recursion_point():

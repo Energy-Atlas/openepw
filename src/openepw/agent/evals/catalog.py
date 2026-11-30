@@ -68,10 +68,10 @@ def fixture_counts() -> dict[str, dict[str, int]]:
 
 
 def known_tools() -> frozenset[str]:
-    from ...mcp.access import HOST_TOOLS, LEGACY_TOOLS, MODEL_TOOLS
+    from ...mcp.access import HOST_TOOLS, MODEL_TOOLS
     from ..tools import ASK_TOOLS, LOOKUP_TOOLS, SCOPE_TOOLS
 
-    return frozenset(MODEL_TOOLS | HOST_TOOLS | LEGACY_TOOLS | set(ASK_TOOLS) | set(LOOKUP_TOOLS) | set(SCOPE_TOOLS))
+    return frozenset(MODEL_TOOLS | HOST_TOOLS | set(ASK_TOOLS) | set(LOOKUP_TOOLS) | set(SCOPE_TOOLS))
 
 
 FORM_KINDS = frozenset({"text", "choice", "location_review", "product_choice", "map_input", "upload", "plan_review",

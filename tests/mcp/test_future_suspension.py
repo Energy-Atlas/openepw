@@ -58,6 +58,4 @@ def test_old_future_job_can_be_inspected_but_not_retried(tmp_path):
     with pytest.raises(ToolError, match="FEATURE_SUSPENDED"):
         call(server, "weather_submit", plan_hash=plan.plan_hash)
     with pytest.raises(ToolError, match="FEATURE_SUSPENDED"):
-        call(server, "weather_fetch", plan=plan.model_dump(mode="json"))
-    with pytest.raises(ToolError, match="FEATURE_SUSPENDED"):
         call(server, "job_retry_failed", job_id=job.id)

@@ -103,7 +103,6 @@ def _host_tool_gate_off() -> list[Any]:
     from ...mcp.access import HOST_TOOLS, MODEL_TOOLS
 
     return [mock.patch("openepw.agent.policy_model.HOST_TOOLS", frozenset()),
-            mock.patch("openepw.agent.policy_model.LEGACY_TOOLS", frozenset()),
             mock.patch("openepw.agent.policy_model.MODEL_TOOLS", frozenset(MODEL_TOOLS) | frozenset(HOST_TOOLS))]
 
 

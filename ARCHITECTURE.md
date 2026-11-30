@@ -351,8 +351,7 @@ MCP availability research tooling lives under `scripts/mcp_research/`, outside t
 installed package. Its bounded collector and offline inventory analysis feed the
 [Stage 1 findings](docs/validation/mcp-stage-1/README.md). The Stage 2 catalog and
 recommendation service are implemented, with direct Python/REST/CLI access. The
-existing MCP `weather_discover` serializes enriched shared results; Stage 4 owns
-the final MCP tool contract.
+MCP `weather_assess` returns the shared assessment; Stage 4 owns the MCP tool contract.
 The local availability map builder lives under `scripts/mcp_availability_map/` and
 reads ignored snapshots; it is a research visualization, not a production service
 or a source of eligibility decisions.

@@ -60,7 +60,7 @@ def test_future_query_and_invalid_temporal_kind_are_bounded(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["options"][0]["product"]["provider"] == "cmip6"
 
 
-def test_existing_mcp_discovery_exposes_shared_assessment(tmp_path):
+def test_mcp_assessment_is_the_shared_assessment(tmp_path):
     from openepw.mcp.server import create_server
 
     _catalog(tmp_path / "runtime")
@@ -68,16 +68,13 @@ def test_existing_mcp_discovery_exposes_shared_assessment(tmp_path):
                              http=ForbiddenHttp())
     request = WeatherRequest(locations=Location(lat=42, lon=-76), years=[2024],
                              providers=["noaa"])
-    expected = service.discover(request).model_dump(mode="json")
-    result = asyncio.run(create_server(service).call_tool(
-        "weather_discover", {"request": request.model_dump(mode="json")}))
+    expected = service.discover(request).availability.model_dump(mode="json")
+    result = asyncio.run(create_server(service).call_tool("weather_assess", {
+        "query": {"kind": "weather", "request": request.model_dump(mode="json")}}))
     actual = result.structuredContent
-    assert actual["availability"]["snapshots"] == expected["availability"]["snapshots"]
-    assert actual["availability"]["options"][0]["eligibility"] == (
-        expected["availability"]["options"][0]["eligibility"])
-    assert actual["availability"]["locations"] == expected["availability"]["locations"]
-    assert [item["id"] for item in actual["candidates"]] == [
-        item["id"] for item in expected["candidates"]]
+    assert actual["snapshots"] == expected["snapshots"]
+    assert actual["options"][0]["eligibility"] == expected["options"][0]["eligibility"]
+    assert actual["locations"] == expected["locations"]
 
 
 def test_catalog_cli_status_and_missing_import(tmp_path, capsys):

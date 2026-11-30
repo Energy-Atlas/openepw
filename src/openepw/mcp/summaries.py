@@ -96,13 +96,6 @@ def _assess(data: dict) -> str:
     return "\n".join(lines)
 
 
-def _discover(data: dict) -> str:
-    candidates = data.get("candidates", [])
-    names = ", ".join(f"{(item.get('source') or {}).get('provider')}/{(item.get('source') or {}).get('dataset')}"
-                      for item in candidates[:ROWS])
-    return f"{len(candidates)} source candidates: {names}."
-
-
 def _plan(data: dict) -> str:
     text = (f"plan_hash {data.get('plan_hash')} ({data.get('kind')}): {data.get('output_count')} outputs, "
             f"{data.get('batch_row_count')} batch rows, {data.get('estimated_calls')} estimated source calls, "
@@ -196,21 +189,15 @@ SUMMARIES: dict[str, Callable[[dict], str]] = {
     "weather_geocode": _geocode, "weather_places_interpret": _interpret,
     "weather_places_preview": _preview, "weather_place_set": _preview,
     "weather_locations_review": _review, "weather_product_offers": _offers,
-    "weather_assess": _assess, "weather_discover": _discover,
+    "weather_assess": _assess,
     "weather_plan": _plan, "plan_inspect": _plan,
-    "weather_submit": _job, "weather_fetch": _job, "job_inspect": _job, "job_cancel": _job,
+    "weather_submit": _job, "job_inspect": _job, "job_cancel": _job,
     "job_retry_failed": _job, "job_outputs": _outputs, "artifact_inspect": _artifact,
     "epw_upload": _upload, "epw_register_path": _upload,
     "weather_visualization_capabilities": _capabilities, "weather_data_describe": _describe,
     "weather_visualize": _view, "weather_data_page": _page, "weather_export_compact": _export,
 }
 
-
-def _inspect(data: dict) -> str:
-    return _artifact(data) if data.get("artifact_id") and "state" not in data else _job(data)
-
-
-SUMMARIES["weather_inspect"] = _inspect
 
 IDENTIFIER_KEYS = ("plan_hash", "id", "job_id", "artifact_id", "view_id", "digest", "key", "state",
                    "kind", "code")

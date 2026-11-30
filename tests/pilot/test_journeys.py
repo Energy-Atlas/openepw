@@ -91,16 +91,13 @@ def test_a_actual_year_agent_alternatives_and_reconnect(tmp_path):
                              product="historical", years=[2024])
         record = tmp_path / "agent.json"
         async with port(tmp_path) as client:
-            discovery = await client.call("weather_discover", request={
-                "locations": ITHACA, "product": "historical", "years": [2024],
-                "providers": ["station", "alternative"]})
-            assert {c["source"]["provider"] for c in discovery["candidates"]} == {
-                "station", "alternative"}
+            assessed = await client.call("weather_assess", query={"kind": "weather", "request": {
+                "locations": ITHACA, "product": "historical", "years": [2024]}})
+            assert len({option["product"]["provider"] for option in assessed["options"]}) > 1
             agent = ReferenceAgent(client, FixedModel(intent), record_path=record)
             result = await agent.run("Ithaca actual year 2024", auto_submit=True)
             assert result.status == "completed", result.message
             assert "Source alternatives" in result.message
-            assert "provisional identity or missing coverage" in result.message
             assert "simulation_ready=false" in result.message
             job = await finished(client, result.job_id)
             assert job["plan_hash"] == result.plan_hash

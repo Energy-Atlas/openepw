@@ -40,8 +40,7 @@ defaults to `refresh="never"`; absence of a loaded catalog uses a small bundle
 of documented Open-Meteo/CDS contracts and labels inventory-dependent facts
 unknown. The response includes one assessment per input occurrence, ranked
 options, reasons, source checksums and a generation ID. It caps ordinary output
-at 50 ranked alternatives per occurrence. `weather_discover` in MCP includes the
-same shared facts when the catalog is active; no new MCP tool is added in Stage 2.
+at 50 ranked alternatives per occurrence. `weather_assess` in MCP returns the same shared facts.
 Use the returned access state and weather QC before retrieval or simulation.
 
 ## Requests
@@ -146,8 +145,8 @@ with a different plan fails explicitly.
 
 Configure your MCP client to launch `openepw mcp` using the installed environment.
 Provide runtime environment variables or explicit `--env-file` before the command.
-`weather_plan` returns compact plans; `weather_fetch` submits a durable job;
-`weather_inspect` checks the job or returns artifact URI metadata. Future inputs
+`weather_plan` returns compact plans; `weather_submit` submits a durable job after the person
+confirms; `job_inspect` checks the job and `artifact_inspect` an artifact. Future inputs
 must use uploaded/registered artifact IDs. `weather://artifacts/{id}` exposes bytes
 without dumping hourly rows in tool responses. HTTP transport binds loopback port
 8001; remote authenticated deployment is supported through REST in v0.1.

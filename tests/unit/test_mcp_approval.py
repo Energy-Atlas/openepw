@@ -134,20 +134,6 @@ def test_declined_or_unconfirmable_submit_starts_nothing(stack):
     assert _job_count(runner) == 0
 
 
-def test_legacy_inline_fetch_needs_the_same_confirmation_and_stores_the_plan(stack):
-    service, runner, server = stack
-    plan = service.plan(WeatherRequest.model_validate(REQUEST))
-    inline = {"plan": plan.model_dump(mode="json")}
-    refused = session_call(server, "weather_fetch", inline)
-    assert refused.isError and "APPROVAL_REQUIRED" in refused.content[0].text
-    declined = session_call(server, "weather_fetch", inline, approve=False)
-    assert declined.isError and "APPROVAL_DECLINED" in declined.content[0].text
-    assert _job_count(runner) == 0
-    accepted = session_call(server, "weather_fetch", inline, approve=True)
-    assert not accepted.isError and accepted.structuredContent["approved_via"] == "elicitation"
-    assert service.plan_store.get(plan.plan_hash).plan_hash == plan.plan_hash
-
-
 def test_rest_submission_records_api_approval(tmp_path):
     service = WeatherService(RuntimeConfig(data_root=tmp_path), providers=[StationProvider()])
     with TestClient(create_app(service)) as client:
@@ -156,15 +142,12 @@ def test_rest_submission_records_api_approval(tmp_path):
         assert job["approved_via"] == "api"
 
 
-@pytest.mark.parametrize("tool", ["weather_submit", "weather_fetch"])
-def test_plan_without_outputs_is_refused_before_asking(stack, tool):
+def test_plan_without_outputs_is_refused_before_asking(stack):
     service, runner, server = stack
     empty = WeatherPlan(request=WeatherRequest.model_validate(REQUEST))
     service.plan_store.put(empty)
-    arguments = ({"plan_hash": empty.plan_hash} if tool == "weather_submit"
-                 else {"plan": empty.model_dump(mode="json")})
     recorder = Recorder(content={"approve": True})
-    result = session_call(server, tool, arguments, callback=recorder)
+    result = session_call(server, "weather_submit", {"plan_hash": empty.plan_hash}, callback=recorder)
     assert result.isError and "NO_EXECUTABLE_OUTPUTS" in result.content[0].text
     assert recorder.messages == []
     assert _job_count(runner) == 0

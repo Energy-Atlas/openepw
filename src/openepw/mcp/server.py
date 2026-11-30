@@ -274,10 +274,6 @@ def create_server(service=None, *, allowed_roots: list[str | Path] | None = None
         return call("weather_assess", action)
 
     @tool
-    def weather_discover(request: WeatherRequestArg) -> CallToolResult:
-        return call("weather_discover", lambda: service.discover(weather_request(request)))
-
-    @tool
     def weather_plan(request: WeatherRequestArg, kind: str = "weather") -> CallToolResult:
         def action():
             if kind == "future":
@@ -467,26 +463,6 @@ def create_server(service=None, *, allowed_roots: list[str | Path] | None = None
             return {"artifact_id": ref.id, "bytes": ref.bytes, "sha256": ref.sha256,
                     "uri": "weather://artifacts/" + ref.id}
         return call("weather_export_compact", action)
-
-    # v0.1 aliases remain available during migration.
-    @tool
-    async def weather_fetch(plan: dict, ctx: Context,
-                            idempotency_key: str | None = None) -> CallToolResult:
-        async def action():
-            selected = WeatherPlan.model_validate(plan)
-            if selected.kind == "weather":
-                service.plan_store.put(selected)
-            return await submit(selected, idempotency_key, ctx)
-        return await acall("weather_fetch", action)
-
-    @tool
-    def weather_inspect(job_id: str | None = None, artifact_id: str | None = None) -> CallToolResult:
-        if job_id:
-            return job_inspect(job_id)
-        if artifact_id:
-            return artifact_inspect(artifact_id)
-        raise ToolError(json.dumps({"code": "INVALID_REQUEST", "retryable": False,
-                                    "message": "Provide job_id or artifact_id"}))
 
     @server.resource("weather://artifacts/{artifact_id}")
     def artifact(artifact_id: str) -> bytes:

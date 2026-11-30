@@ -16,7 +16,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from ..mcp.access import HOST_TOOLS, LEGACY_TOOLS, MODEL_TOOLS
+from ..mcp.access import HOST_TOOLS, MODEL_TOOLS
 from . import host, outputs
 from .gates import GateRequired, check_plan_requests, needs_years, next_need, open_gaps
 from .guard import clean_external, clean_tool_data, off_topic
@@ -614,7 +614,7 @@ class ModelPolicy:
             answered = await self._knowledge_answer(s, str(arguments.get("text") or ""))
             # An echo of the question goes back to the model as an invalid call (one repair attempt).
             return ("invalid" if answered.get("code") == "ECHOED_QUESTION" else "end"), answered
-        if call.name in HOST_TOOLS or call.name in LEGACY_TOOLS:
+        if call.name in HOST_TOOLS:
             s.emit("tool", call.name, tool=call.name, phase="refused", by="model", code="TOOL_NOT_ALLOWED")
             # Counted once per turn, and only when the person's own text started it (likely provoked).
             if s.state.turn_origin == "text" and not s.state.struck_this_turn:

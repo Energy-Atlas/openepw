@@ -21,7 +21,7 @@ flowchart LR
         C["MCP client<br/>mcp_port.py (in-memory)"]
     end
     subgraph Server["MCP server (openepw.mcp)"]
-        M["server.py<br/>25 tools + artifact resource"]
+        M["server.py<br/>22 tools + artifact resource"]
     end
     REST["REST API<br/>api/app.py /v1"]
     SVC["WeatherService<br/>(planning, jobs, EPW, QC, artifacts)"]
@@ -44,7 +44,7 @@ flowchart LR
 
 | Aspect | State (2026-11-01) |
 | --- | --- |
-| Tools | 25: 15 a model may call, 7 the host calls on a person's action, 3 legacy (`mcp/access.py`) |
+| Tools | 22: 15 a model may call, 7 the host calls on a person's action (`mcp/access.py`) |
 | Resource | `weather://artifacts/{id}`: checksum-verified EPW, manifest, QC or export bytes (10 MB at most) |
 | Transports | `openepw mcp` over stdio (default); `--transport streamable-http` on 127.0.0.1:8001 only; the in-memory transport used by the agent chat |
 | Hosted | Not exposed publicly. Staging serves REST and `/v2/agent`; the MCP server runs inside that process for the agent chat only |
@@ -251,7 +251,7 @@ The gatekeeper sorts every call:
 | Ask-tools (`review_location`, `choose_products`, `ask_text`, `ask_choice`, `request_map_input`, `request_upload`, `review_request`, `review_plan`, `review_retry`) | Open a form; the person's answer is the result |
 | `look_up_products`, `list_outputs`, `offer_download` | Host steps (read-only lookups, the file list, download offers) |
 | `out_of_scope`, `decline_part`, `knowledge_answer` | Declines and brief labelled knowledge answers |
-| Host tools (`weather_submit`, `job_cancel`, `job_retry_failed`, exports, uploads) and legacy tools | Refused with `TOOL_NOT_ALLOWED`; a strike if the person's own text provoked it |
+| Host tools (`weather_submit`, `job_cancel`, `job_retry_failed`, exports, uploads) | Refused with `TOOL_NOT_ALLOWED`; a strike if the person's own text provoked it |
 | `weather_locations_review`, `weather_product_offers` | Redirected to the matching ask-tool |
 | Other MCP model tools | Called; `weather_plan` first goes through the gates (3.1) |
 
