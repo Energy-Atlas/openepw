@@ -782,6 +782,9 @@ class WeatherService:
                     if not exact_published_url(candidate):
                         params["location"] = query_location
                     fills, derived = coverage[candidate.id]
+                    # What this version of the adapter reads, so older plans keep what they recorded.
+                    params.update(copy.deepcopy(
+                        getattr(self.providers.get(candidate.source.provider), "task_parameters", {})))
                     if "pressure" in derived:          # station pressure from the station's reports
                         params["derived"] = ["pressure"]
                     task_id = self._add_task(tasks, candidate.source, params, loc.key)

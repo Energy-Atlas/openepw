@@ -10,7 +10,7 @@ are recorded separately. Installed source package version: 0.1.0.
 | Open-Meteo ERA5 | Live full leap-year accepted | Noncommercial free hosting; ERA5-Land variables may be unavailable |
 | PVGIS native TMY | Live 8,760 rows accepted | Original EPW and selected-month/source metadata retained |
 | OneBuilding published files | Live 8,760 rows accepted | Explicit product ID or country catalog + name; no global nearest-site index |
-| NOAA ISD | Live 48-hour station result accepted; Paya Lebar 2023 with fills accepted locally (2026-11-22) | QC flags, nearest report within 30 minutes; no solar (a data gap); station pressure from the station's MA1/SLP reports when chosen |
+| NOAA ISD | Live 48-hour station result accepted; Paya Lebar 2023 with fills accepted locally (2026-11-22) | QC flags, nearest report within 30 minutes; no solar (a data gap); cloud cover, ceiling, visibility and 1-hour rain as reported; station pressure from the station's MA1/SLP reports when chosen |
 | NSRDB/NLR | Live actual 8,784 and native TMY 8,760 rows accepted | Aggregate v4 actual years; native TMY/TDY/TGY IDs from catalog; key/email required |
 | Direct CDS ERA5/Land | Both products live one-day outputs accepted | GHI only; bounded polling; terms/token and optional dependencies |
 | Spatial/batch | Tested | Point lists, bbox/dateline, polygons/holes, grid offsets, preallocation cap |

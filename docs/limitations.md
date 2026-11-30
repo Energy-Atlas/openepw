@@ -146,6 +146,10 @@ ten temporal years. The late-century RCP4.5 source warning is retained.
     and only in gaps of up to 3 hours (never solar). Longer gaps stay missing and are reported
     after a run. Interpolated hours are recorded in lineage and the manifest, not in the EPW's
     per-hour source flags.
+  - NOAA cloud cover, ceiling, visibility and rain are what the station reported, with missing
+    hours left missing and no data-gap choice. Annual rain can read low, because totals NOAA flags
+    as suspect are left missing. Opaque sky cover is reported by few stations. Total
+    sky cover is often a layer category ([rules](providers/noaa.md)).
   - Reanalysis and satellite sources get no short-gaps choice; a rare missing hour there is
     reported after the run only.
   - NSRDB is not offered as a fill source yet. Copernicus CDS fills appear only when the server

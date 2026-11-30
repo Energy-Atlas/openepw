@@ -19,7 +19,7 @@ src/openepw/
   dataset.py             scientific table and interval conventions
   epw/{schema,reader,writer}.py
   qc/checks.py
-  providers/{base,http,openmeteo,pvgis,onebuilding,noaa_isd,nsrdb,era5}.py
+  providers/{base,http,openmeteo,pvgis,onebuilding,noaa_isd,isd_observed,nsrdb,era5}.py
   availability/{models,store,stage1,bootstrap,freshness,refresh,evaluate,recommend,package}.py
   availability/importers/{contracts,climate}.py
   planning/{spatial,hybrid,gaps,short_gaps,future,output_identity,batch,store}.py

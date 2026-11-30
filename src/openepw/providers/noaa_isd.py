@@ -8,6 +8,7 @@ import pandas as pd
 from .. import pressure as station_pressure
 from ..dataset import WeatherDataset
 from ..models import Candidate, Location, OpenEPWError, SourceRef, VariableLineage
+from . import isd_observed
 from .base import ProviderResult
 from .openmeteo import interval_bounds
 
@@ -89,6 +90,9 @@ def normalize_isd(rows, target, *, pressure_elevation=None, derive_pressure=Fals
 
 class NOAAProvider:
     name = "noaa"
+    # Recorded in each new plan's fetch task, so plans made before this still fetch what they
+    # recorded and their cached retrievals are not mistaken for these.
+    task_parameters = {"observed": ["sky", "visibility", "ceiling", "precipitation"]}
 
     def discover(self, request, location, http):
         if request.product not in ("historical", "amy"):
@@ -167,13 +171,15 @@ class NOAAProvider:
         # A plan asks for station pressure from the station's own reports (planning/gaps.py).
         derive_pressure = "pressure" in (task.parameters.get("derived") or [])
         elevation = task.source.location.elevation if task.source.location else None
+        observe = bool(task.parameters.get("observed"))
         params = {
             "dataset": "global-hourly",
             "stations": task.source.identity,
             "startDate": (start - pd.Timedelta(days=1)).date().isoformat(),
             "endDate": end.date().isoformat(),
             "format": "json",
-            "dataTypes": "TMP,DEW,WND" + (",SLP,MA1" if derive_pressure else ""),
+            "dataTypes": ",".join(["TMP,DEW,WND", *(["SLP,MA1"] if derive_pressure else []),
+                                   *(isd_observed.DATA_TYPES if observe else ())]),
             "units": "metric",
         }
         rows = []
@@ -190,11 +196,12 @@ class NOAAProvider:
             )
             rows.extend(part)
         raw = json.dumps(rows).encode()
+        target = pd.date_range(start + pd.Timedelta(hours=1), end, freq="h")
         try:
+            reports = json.loads(raw)
             frame = normalize_isd(
-                json.loads(raw), pd.date_range(start + pd.Timedelta(hours=1), end, freq="h"),
-                pressure_elevation=elevation, derive_pressure=derive_pressure,
-            )
+                reports, target, pressure_elevation=elevation, derive_pressure=derive_pressure)
+            seen, routes = isd_observed.observed(reports, target) if observe else (None, {})
         except (ValueError, KeyError, TypeError):
             raise OpenEPWError("MALFORMED_RESPONSE", "Malformed NOAA station reports") from None
         methods = frame.pop("_pressure_method") if "_pressure_method" in frame else None
@@ -225,6 +232,15 @@ class NOAAProvider:
             )
             metadata.update(missing_policy="No fill; solar absent; station pressure from the station's reports",
                             pressure_hours=counts)
+        if seen is not None and len(seen.columns):
+            frame = frame.join(seen)
+            for name in seen:
+                lineage[name] = VariableLineage(
+                    variable=name, source=task.source, raw_sha256=sha,
+                    transforms=["QC flags 0/1/4/5 accepted; nearest usable report within 30 minutes",
+                                isd_observed.note(name, seen, routes)],
+                    derived=name in ("total_sky_cover", "liquid_precipitation_quantity"))
+            metadata["observed_hours"] = {name: int(seen[name].notna().sum()) for name in seen}
         return ProviderResult(
             WeatherDataset(
                 data=frame,

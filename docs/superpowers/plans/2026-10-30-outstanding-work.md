@@ -455,10 +455,12 @@ choices):
 
 Still to do:
 
-1. ~~Interpolate short gaps (decision 3b).~~ Built 2026-11-25 on `feature/short-gap-fill`
-   (ADR 0007 item 8): a short-gaps row on the data-gaps form for station records.
+1. ~~Interpolate short gaps (decision 3b).~~ Built 2026-11-25 (ADR 0007 item 8): a short-gaps row
+   on the data-gaps form for station records. Merged to main and staging 2026-11-30.
 2. NSRDB as a solar fill source (better than ERA5 in its coverage, needs a key).
-3. Read NOAA's cloud cover, visibility, ceiling, present weather and precipitation.
+3. ~~Read NOAA's cloud cover, visibility, ceiling and precipitation.~~ Built 2026-11-30 on
+   `feature/noaa-cloud-visibility` ([rules](../../providers/noaa.md)). Present weather codes are
+   not read.
 4. Fill missing months when a source's years end early (warn only for now).
 5. Warn about station distance and elevation.
 6. Check the base file's solar before future morphing.

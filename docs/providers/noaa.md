@@ -84,5 +84,40 @@ Paya Lebar reports only the altimeter setting. Its 2023 file took 8,623 hours th
 hours missing like its other variables. Changi's synoptic reports carry both SLP and a measured
 station pressure. Lineage counts the hours from each route.
 
-The same reports also carry cloud cover (GA/GF), visibility, ceiling, present weather and
-precipitation. The adapter does not read them yet.
+## Cloud cover, ceiling, visibility and rain (2026-11-30)
+
+New plans also ask for `CIG`, `VIS`, `GF1`, `GA1`-`GA6` and `AA1`-`AA4`
+(`providers/isd_observed.py`). Codes follow NOAA's
+[ISD format document](https://www.ncei.noaa.gov/pub/data/noaa/isd-format-document.pdf), read
+2026-11-30, and the EnergyPlus EPW data dictionary (23.2). Quality flags 0/1/4/5 are accepted.
+
+| EPW field | From | Rule |
+|---|---|---|
+| Visibility (km) | `VIS` | Metres to km. Many stations cap it: 9999 m means 10 km or more |
+| Ceiling height (m) | `CIG` | 22000 (unlimited) is written as 77777 |
+| Total sky cover (tenths) | `GF1` total, else the largest `GA` layer | Eighths to tenths 0, 1, 3, 4, 5, 6, 8, 9, 10, inside the ranges in NOAA's table. Obscured, thin and dark codes give no amount and stay missing |
+| Opaque sky cover (tenths) | `GF1` opaque only | Reported by selected US stations only; never copied from total cover |
+| Liquid precipitation (mm) and its period (1 h) | `AA1`-`AA4` | 1-hour totals of routine reports (FM-12, FM-15). A trace is 0 mm. No total means missing, never 0 |
+
+- Each field takes the nearest report within 30 minutes that has a usable value for it; the
+  earlier one when two are equally near. Temperature, humidity and wind are selected as before.
+- Special reports (FM-16) carry the running total since the last routine report (New York,
+  2023-12-18: 1.7, 8.8, 12.9, then 13.5 mm in the 12:51 routine report). Totals over 3, 6 or 24
+  hours cannot be split into hours. Neither is used. A 12:51 report supplies the hour ending 13:00.
+- Rain totals NOAA flags as suspect or erroneous stay missing like any other field, and those are
+  often the heaviest hours, so annual rain can read low. LaGuardia 2023 (checked 2026-11-30): the
+  hourly sum is within 1 mm of the station's daily total on 355 of 364 days, but 1,447 mm over the
+  year against 1,524 mm; the two worst days trace to flagged hours (26 August, 25.1 mm).
+- Full-year check 2023: Paya Lebar 8,612 h of total sky cover (all but one hour from layers), 8,623 h
+  of visibility, 8,564 h of ceiling, no rain and no opaque cover. LaGuardia 8,719 h, 8,741 h,
+  8,748 h and 8,725 h of rain; no opaque cover.
+- Layer amounts are categories (few, scattered, broken, overcast). NOAA codes broken as 9 tenths,
+  although it covers 5 to 7 eighths, so the layer route is coarse. Lineage counts the hours from
+  each route and marks total sky cover derived.
+- EnergyPlus works horizontal infrared out from opaque sky cover when infrared is missing, and
+  treats an hour with at least 0.8 mm as raining. It does not use visibility or ceiling. So a US
+  file with opaque cover or rain can simulate differently from one fetched before this change.
+- The fields are not in `required_variables`, get no data-gap row and are not interpolated. The
+  fetch task records `observed`, so plans made before this fetch exactly what they recorded, and
+  new NOAA plans have new task and output identities.
+- Present weather codes are still not read.

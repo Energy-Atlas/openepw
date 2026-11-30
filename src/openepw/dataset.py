@@ -19,6 +19,11 @@ UNITS = {
     "wind_speed": "m/s",
     "wind_direction": "degree",
     "total_sky_cover": "tenths",
+    "opaque_sky_cover": "tenths",
+    "visibility": "km",
+    "ceiling_height": "m",
+    "liquid_precipitation": "mm",
+    "liquid_precipitation_quantity": "h",
 }
 
 
