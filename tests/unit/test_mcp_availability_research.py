@@ -261,14 +261,14 @@ def test_deadline_stops_slow_stream_and_preserves_attempt(tmp_path):
     class Slow(httpx.AsyncByteStream):
         async def __aiter__(self):
             yield b"abc"
-            await asyncio.sleep(1)
+            await asyncio.sleep(60)
             yield b"late"
 
     with m.Collector(
         tmp_path,
         transport=httpx.MockTransport(lambda r: httpx.Response(200, stream=Slow())),
         spacing=0,
-        deadline=0.01,
+        deadline=2,               # the setup before the request counts too, so leave it room
     ) as c:
         assert c.collect(spec(m))["outcome"] == "deadline"
         assert c.ledger["counts"]["metadata"] == 1
