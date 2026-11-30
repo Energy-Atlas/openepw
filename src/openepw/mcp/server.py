@@ -217,7 +217,7 @@ def create_server(service=None, *, allowed_roots: list[str | Path] | None = None
             raise OpenEPWError("INVALID_REQUEST", "Expected a weather plan")
         if not plan.outputs:  # never ask the person to approve a plan that cannot run
             raise OpenEPWError("NO_EXECUTABLE_OUTPUTS", "Weather plan has no executable outputs")
-        approved_via = await confirm_submission(ctx, plan.plan_hash)
+        approved_via = await confirm_submission(ctx, plan.plan_hash, plan=plan)
         return _job_summary(runner.submit(plan, idempotency_key, approved_via=approved_via))
 
     @tool
@@ -390,9 +390,9 @@ def create_server(service=None, *, allowed_roots: list[str | Path] | None = None
             job = runner.store.get(job_id)
             if job.kind == "future":
                 raise OpenEPWError("FEATURE_SUSPENDED", "Future-weather MCP retry is suspended")
-            runner.retry_plan(job_id)  # finished, with something to retry, before asking
+            retry = runner.retry_plan(job_id)  # finished, with something to retry, before asking
             # The person confirms the original reviewed plan; the retry runs a subset of it.
-            approved_via = await confirm_submission(ctx, job.plan_hash, retry_of=job_id)
+            approved_via = await confirm_submission(ctx, job.plan_hash, retry_of=job_id, plan=retry)
             return _job_summary(runner.retry_failed(job_id, idempotency_key,
                                                     approved_via=approved_via))
         return await acall("job_retry_failed", action)

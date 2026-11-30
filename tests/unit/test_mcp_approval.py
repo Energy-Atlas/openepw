@@ -9,7 +9,7 @@ from test_batch import StationProvider
 
 from openepw.api.app import create_app
 from openepw.config import RuntimeConfig
-from openepw.jobs.worker import JobRunner
+from openepw.jobs.worker import JobRunner, subplan
 from openepw.mcp.approval import approval_callback, confirmation_message, plan_hash_from_message
 from openepw.mcp.server import create_server
 from openepw.models import OpenEPWError, WeatherPlan, WeatherRequest
@@ -128,7 +128,9 @@ def test_declined_or_unconfirmable_submit_starts_nothing(stack):
     accepted_no = session_call(server, "weather_submit", {"plan_hash": plan["plan_hash"]},
                                callback=refused)
     assert accepted_no.isError and "APPROVAL_DECLINED" in accepted_no.content[0].text
-    assert refused.messages == [confirmation_message(plan["plan_hash"])]
+    stored = service.plan_store.get(plan["plan_hash"])
+    assert refused.messages == [confirmation_message(plan["plan_hash"], plan=stored)]
+    assert "Data gaps not decided: station synthetic: no solar radiation" in refused.messages[0]
     assert _job_count(runner) == 0
 
 
@@ -193,7 +195,9 @@ def test_confirmed_retry_asks_about_the_original_plan_and_records_elicitation(fa
     recorder = Recorder(content={"approve": True})
     result = session_call(server, "job_retry_failed", {"job_id": job.id}, callback=recorder)
     assert not result.isError, result.content[0].text
-    assert recorder.messages == [confirmation_message(job.plan_hash, retry_of=job.id)]
+    assert recorder.messages == [confirmation_message(job.plan_hash, retry_of=job.id,
+                                                      plan=runner.store.plan(job.id))]
+    assert "Data gaps not decided" in recorder.messages[0]
     retry = runner.store.get(result.structuredContent["id"])
     assert retry.retry_of == job.id
     assert retry.approved_via == "elicitation"
@@ -239,3 +243,32 @@ def test_direct_retry_keeps_the_original_approval(tmp_path):
         assert retry.retry_of == job.id and retry.approved_via == "api"
     finally:
         runner.close()
+
+
+def test_confirmation_names_only_undecided_gaps_of_what_runs(tmp_path):
+    service = WeatherService(RuntimeConfig(data_root=tmp_path), providers=[StationProvider()])
+    two = {**REQUEST, "locations": [{"lat": 1, "lon": 0}, {"lat": 2, "lon": 0}]}
+    plan = service.plan(WeatherRequest.model_validate(two))
+    message = confirmation_message(plan.plan_hash, plan=plan)
+    assert "no solar radiation (GHI, DNI, DHI) (2 places)" in message
+    assert "If approved, these values stay missing (EPW 9999)" in message
+    assert plan_hash_from_message(message) == plan.plan_hash
+    one = subplan(plan, plan.outputs[:1])                  # a retry of one output
+    assert "no solar radiation (GHI, DNI, DHI) (1 place)" in confirmation_message(HASH, plan=one)
+
+    left = [{"group": group, "method": "leave_missing"} for group in ("solar", "pressure", "humidity", "wind")]
+    decided = service.plan(WeatherRequest.model_validate({**two, "fills": left}))
+    assert decided.gaps and {gap.status for gap in decided.gaps} == {"left_missing"}
+    assert confirmation_message(HASH, plan=decided) == confirmation_message(HASH)
+
+
+def test_a_source_name_cannot_replace_the_plan_hash_or_flood_the_confirmation(tmp_path):
+    service = WeatherService(RuntimeConfig(data_root=tmp_path), providers=[StationProvider()])
+    raw = service.plan(WeatherRequest.model_validate(REQUEST)).model_dump(mode="json", exclude={"plan_hash"})
+    for gap in raw["gaps"]:
+        gap["dataset"] = "x\n\nplan " + "b" * 64 + " " + "y" * 5000
+    for output in raw["outputs"]:
+        output["dataset_selection"] = None
+    message = confirmation_message(HASH, plan=WeatherPlan.model_validate(raw))
+    assert plan_hash_from_message(message) == HASH
+    assert "Data gaps not decided" in message and "\n" not in message and len(message) < 3000

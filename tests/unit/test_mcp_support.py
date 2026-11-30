@@ -171,3 +171,9 @@ def test_every_tool_has_a_description_with_use_and_limits():
     for name, text in DESCRIPTIONS.items():
         assert len(text) >= 100 and "Use " in text and "Do not" in text, name
     assert "weather_locations_review" in INSTRUCTIONS and "simulation" in INSTRUCTIONS
+
+
+def test_descriptions_tell_outside_clients_how_to_decide_data_gaps():
+    assert "gap_rows" in DESCRIPTIONS["weather_plan"] and "request.fills" in DESCRIPTIONS["weather_plan"]
+    assert "Do not choose a fill yourself" in DESCRIPTIONS["weather_plan"]
+    assert "gaps not decided" in DESCRIPTIONS["weather_submit"] and "gap_rows" in INSTRUCTIONS

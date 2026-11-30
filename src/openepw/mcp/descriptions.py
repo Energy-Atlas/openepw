@@ -5,8 +5,9 @@ INSTRUCTIONS = (
     "(weather_places_interpret, weather_geocode, weather_places_preview, weather_place_set); review "
     "them with weather_locations_review and get the person's approval; offer products with "
     "weather_product_offers and let the person choose; plan with weather_plan using exactly the "
-    "approved locations, the chosen products and years the person stated; the person reviews the "
-    "plan before weather_submit, which asks the client to confirm with the person. 'Supported' or "
+    "approved locations, the chosen products and years the person stated; where the plan has "
+    "unresolved gap_rows, ask the person how to cover each and plan again with those fills; the person "
+    "reviews the plan before weather_submit, which asks the client to confirm with the person. 'Supported' or "
     "'listed' means eligible to try retrieval, not quality assured. Inspect QC with artifact_inspect "
     "and never claim simulation readiness. Future weather is suspended. Keep EPW bytes out of prompts."
 )
@@ -50,9 +51,12 @@ DESCRIPTIONS: dict[str, str] = {
         "not use it to choose products for a person; use weather_product_offers."),
     "weather_plan": (
         "Store an immutable weather plan for reviewed locations, chosen products and explicit years or "
-        "dates; returns plan_hash, outputs, batch rows, warnings and estimated source calls. Use only "
-        "after the person approved the locations and chose products. Do not submit it yourself; the "
-        "person reviews the plan and the host submits."),
+        "dates; returns plan_hash, outputs, batch rows, warnings, estimated source calls and gap_rows "
+        "(requested variables a chosen source lacks, or hours its station may miss, with the ways to cover "
+        "them). Use only after the person approved the locations and chose products. Where a row has "
+        "unresolved places, ask the person and plan again with the chosen option's fill in request.fills; "
+        "undecided values stay missing (EPW 9999). Do not choose a fill yourself, and do not submit the "
+        "plan yourself; the person reviews it and the host submits."),
     "plan_inspect": (
         "Page a stored plan's outputs, batch rows and selected candidates with reasons by plan_hash "
         "(limit 1-50). Use to explain a plan before review or answer questions about it. Do not try to "
@@ -66,8 +70,8 @@ DESCRIPTIONS: dict[str, str] = {
         "5 MB maximum. Use when the person names a file under that directory. Do not guess paths."),
     "weather_submit": (
         "Host tool: submit a stored, reviewed weather plan by plan_hash; the server asks the client to "
-        "confirm with the person before any provider retrieval. Use when the person approves the plan "
-        "review. Do not call it without that approval; clients that cannot confirm get APPROVAL_REQUIRED."),
+        "confirm with the person before any provider retrieval, naming data gaps not decided. Use when the "
+        "person approves the plan review. Do not call it without that approval; clients that cannot confirm get APPROVAL_REQUIRED."),
     "job_inspect": (
         "Inspect a job's state, counts, per-output rows, issue codes and artifact ids. Use to report "
         "progress or results. Do not poll it in a loop; hosts follow job progress themselves."),

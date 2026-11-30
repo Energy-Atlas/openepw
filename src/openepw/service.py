@@ -1188,11 +1188,8 @@ class WeatherService:
         rows = len(dataset.data)
         missing = {variable: int(dataset.data[variable].isna().sum()) if variable in dataset.data else rows
                    for variable in plan.request.required_variables}
-        selection = output.dataset_selection
-        gaps = [gap.model_dump(mode="json", exclude={"options"}, exclude_none=True) for gap in plan.gaps
-                if gap.occurrence_index == (output.occurrence_index or 0)
-                and gap.requested_location_id == output.requested_location_id
-                and (selection is None or (gap.provider, gap.dataset) == (selection.provider, selection.dataset))]
+        gaps = [gap.model_dump(mode="json", exclude={"options"}, exclude_none=True)
+                for gap in gap_rules.output_gaps(plan.gaps, output)]
         record: dict[str, Any] = {"missing_hours": missing, "hours": rows}
         interpolated = {name: entry["hours"] for name, entry in dataset.metadata.get("interpolated", {}).items()}
         if interpolated:

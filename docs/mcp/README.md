@@ -65,7 +65,8 @@ or authorization token. Large EPWs and ZIPs are never inline tool results.
 
 `weather_submit`, the legacy `weather_fetch` and `job_retry_failed` ask the client to confirm
 with the person through MCP elicitation before any provider retrieval. A retry prompt names
-the failed job and the original job's plan hash. Validation that cannot start anything runs
+the failed job and the original job's plan hash. The prompt also lists the data gaps nobody has
+decided, for the outputs that would run, and says those values stay missing if approved. Validation that cannot start anything runs
 before the prompt, so a weather plan with no outputs is refused with `NO_EXECUTABLE_OUTPUTS`
 before any confirmation is requested. A client without elicitation support receives
 `APPROVAL_REQUIRED`; a declined confirmation returns `APPROVAL_DECLINED`. Jobs record
@@ -74,6 +75,29 @@ approved. A retry through REST `/v1/jobs/{id}/retry` or the web chat inherits th
 job's value; a retry through MCP `job_retry_failed` is confirmed again and records
 `elicitation`. The legacy console answers the confirmation for plans it was told to submit and
 approves the original plan for `/retry` (`StdioMCPPort.approve`).
+
+## Data gaps
+
+A chosen source can lack variables the request needs: NOAA station observations have no solar
+radiation, and station records miss hours. `weather_plan` and `plan_inspect` return these as
+`gap_rows`, one row per source and variable group, each with its `options` and the number of
+`unresolved` places. To decide a row, plan again with the chosen option's `fill` object in
+`request.fills`:
+
+```json
+{"fills": [
+  {"group": "solar", "method": "source", "provider": "openmeteo", "dataset": "era5"},
+  {"group": "pressure", "method": "station_reports"},
+  {"group": "short_gaps", "method": "interpolate"}
+]}
+```
+
+The methods are `source` (the whole group from another dataset), `station_reports` (station
+pressure only), `interpolate` (group `short_gaps` only: gaps of up to 3 hours, never solar) and
+`leave_missing`. Changed fills make a new plan with a new hash. The choice is the person's; a
+model must not make it. The server does not refuse a plan with undecided gaps: those values stay
+missing (EPW 9999), and the confirmation says so. See
+[ADR 0007](../decisions/0007-data-gaps-and-fills.md).
 
 ## Errors and limits
 

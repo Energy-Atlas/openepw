@@ -19,7 +19,7 @@ import math
 from collections import Counter
 from typing import Any, Iterable
 
-from ..models import Candidate, GapOption, PlanGap, VariableFill
+from ..models import Candidate, GapOption, OutputSpec, PlanGap, VariableFill
 
 GROUPS: dict[str, tuple[str, ...]] = {
     "solar": ("ghi", "dni", "dhi"),
@@ -216,6 +216,15 @@ def option_id(fill: VariableFill) -> str:
     if fill.method == "source":
         return f"source:{fill.provider}:{fill.dataset}"
     return fill.method
+
+
+def output_gaps(gaps: Iterable[PlanGap], output: OutputSpec) -> list[PlanGap]:
+    """The gaps of one output: those at its place with its chosen source."""
+    selection = output.dataset_selection
+    return [gap for gap in gaps
+            if gap.occurrence_index == (output.occurrence_index or 0)
+            and gap.requested_location_id == output.requested_location_id
+            and (selection is None or (gap.provider, gap.dataset) == (selection.provider, selection.dataset))]
 
 
 def gap_rows(gaps: list[PlanGap]) -> list[dict[str, Any]]:
