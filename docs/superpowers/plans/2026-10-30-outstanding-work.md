@@ -220,11 +220,11 @@ Branch: `feature/platform-backlog` (7.1–7.2) and `feature/science-backlog` (7.
 | The 4 owner-reviewed TMY files with new coordinates; near-shore sea behaviour | Owner review list of 2026-10-27 |
 | OneBuilding redistribution terms; the ISHRAE, CSWD and RMY terms; MetEireann | Licensing |
 | Telling OneBuilding that the CTZ and LuxTMY published paths return 404 | An external message |
-| Production promotion (`feature/render-deploy`) and accounts | Owner said no promotion for now |
-| `feature/webui` (49 unique UI commits) and `feature/account-login` | Owner's branches |
-| Deleting merged branches | Deletion needs explicit approval; the three merged branches were approved on 2026-10-30 (phase 1.4), and `docs/outstanding-work-plan` after phase 1 the same day |
+| Production promotion (`feature/render-deploy`) | Owner said no promotion for now; accounts are on main since 2026-11-25, so promoting main brings Cornell email sign-in and needs production's own Resend key and sender |
+| `feature/webui` (49 unique UI commits) | Owner's branch; `feature/account-login` was merged into main on 2026-11-25 |
+| Deleting merged branches | Deletion needs explicit approval; the three merged branches were approved on 2026-10-30 (phase 1.4), `docs/outstanding-work-plan` after phase 1 the same day, and the eight merged feature, fix and docs branches on 2026-11-23 |
 | Merging, deploying, open-data pushes and Render pins after each phase | Release go-ahead |
-| The signed-in staging check of P4 and phase 5 | Deferred by the owner on 2026-11-01 until the next phase ships (see the execution notes) |
+| The signed-in staging check | Automated since 2026-11-22: `pytest tests/staging -m staging` signs in as the tester account; judging how the UI feels stays the owner's |
 
 ## Order and total
 
@@ -411,8 +411,10 @@ of about $1 per run; Playwright.
   The last two can also happen to people.
 - After the fixes the default suite passed four runs in a row on the preview (9 passed, 3
   opt-in skipped), and the opt-in real-retrieval tests passed once each.
-- Still to do by the owner: run `openepw accounts tester-secret`, set the two variables on the
-  staging service, and add `OPENEPW_STAGING_URL` to `.env`.
+- Done 2026-11-22: the tester secret was made (password in a git-ignored env file), the owner
+  set the two variables on the staging service, and `pytest tests/staging -m staging` signs in.
+  The first run found stub sessions refused under the hosted profile (no moderation; fixed by
+  giving them the offline stub moderation); the second run passed 9, with 3 opt-in skipped.
 
 ### Data gaps: warn and fill (owner, 2026-11-22)
 
@@ -453,7 +455,8 @@ choices):
 
 Still to do:
 
-1. Interpolate short gaps (decision 3b).
+1. ~~Interpolate short gaps (decision 3b).~~ Built 2026-11-25 on `feature/short-gap-fill`
+   (ADR 0007 item 8): a short-gaps row on the data-gaps form for station records.
 2. NSRDB as a solar fill source (better than ERA5 in its coverage, needs a key).
 3. Read NOAA's cloud cover, visibility, ceiling, present weather and precipitation.
 4. Fill missing months when a source's years end early (warn only for now).
