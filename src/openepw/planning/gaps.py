@@ -259,6 +259,14 @@ def gap_rows(gaps: list[PlanGap]) -> list[dict[str, Any]]:
     return rows
 
 
+def row_text(row: dict[str, Any]) -> str:
+    """One undecided row of ``gap_rows`` in words, for confirmations and summaries."""
+    places = f"{row['unresolved']} place{'' if row['unresolved'] == 1 else 's'}"
+    if row["group"] == SHORT_GAPS:
+        return f"{row['source']}: hours that may be missing inside the station's records ({places})"
+    return f"{row['source']}: no {row['label'][:1].lower()}{row['label'][1:]} ({places})"
+
+
 def distance_km(a: Any, b: Any) -> float | None:
     """Great-circle distance between two locations (objects with lat and lon), or None."""
     if a is None or b is None:

@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from openepw import pressure
 from openepw.agent.evals.stubs import StubERA5
 from openepw.config import RuntimeConfig
+from openepw.mcp.summaries import summarize
 from openepw.models import (
     Candidate,
     DiscoveryResult,
@@ -229,3 +230,12 @@ def test_fill_alignment_is_checked():
     with pytest.raises(OpenEPWError) as raised:
         fill_group(primary, shifted, ["ghi"], group="solar", provider="openmeteo", dataset="era5")
     assert raised.value.issue.code == "INVALID_ALIGNMENT"
+
+
+def test_undecided_rows_read_as_sentences_and_short_gaps_do_not_claim_a_known_gap(tmp_path):
+    rows = {row["group"]: gaps.row_text(row) for row in gaps.gap_rows(_plan(_service(tmp_path, ROWS)).gaps)}
+    assert rows["solar"] == ("NOAA ISD station observations: no solar radiation (GHI, DNI, DHI) (1 place)")
+    assert rows["short_gaps"] == ("NOAA ISD station observations: hours that may be missing inside the "
+                                  "station's records (1 place)")
+    plan = summarize("weather_plan", {"gap_rows": gaps.gap_rows(_plan(_service(tmp_path, ROWS)).gaps)})
+    assert "Data gaps to decide:" in plan and rows["solar"] in plan and "lacks" not in plan

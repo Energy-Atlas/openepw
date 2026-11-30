@@ -9,6 +9,8 @@ from __future__ import annotations
 import logging
 from typing import Any, Callable
 
+from ..planning.gaps import row_text
+
 LIMIT = 1500
 ROWS = 10
 
@@ -107,8 +109,7 @@ def _plan(data: dict) -> str:
             f"{len(data.get('warnings', []))} warnings, issue codes {_codes(data.get('issues', []))}.")
     open_gaps = [row for row in data.get("gap_rows") or [] if row.get("unresolved")]
     if open_gaps:
-        text += " Data gaps to decide: " + "; ".join(
-            f"{row['source']} lacks {row['label']} at {row['unresolved']} place(s)" for row in open_gaps[:5]) + "."
+        text += " Data gaps to decide: " + "; ".join(row_text(row) for row in open_gaps[:5]) + "."
     if data.get("truncated"):
         text += " Rows are truncated; page them with plan_inspect."
     return text
