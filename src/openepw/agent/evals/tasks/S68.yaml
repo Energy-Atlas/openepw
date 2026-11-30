@@ -20,7 +20,7 @@ graders:
 - grader: forms_in_order
   value: [location_review, product_choice, data_gaps, plan_review]
 - grader: codes_present
-  value: [GAPS_DECIDED]
+  value: [GAPS_DECIDED, GAPS_INTERPOLATED_AFTER]
 - grader: codes_absent
   value: [DATA_GAPS_AFTER]
 - {grader: submitted, value: true}

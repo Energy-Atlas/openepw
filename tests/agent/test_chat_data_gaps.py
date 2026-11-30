@@ -54,6 +54,9 @@ def test_noaa_gaps_are_decided_before_the_plan_review(make_host):
     texts = [event["text"] for event in host.snapshot(session_id)["events"] if event["type"] == "assistant"]
     assert any(text.startswith("Data gaps: ") for text in texts)
     assert not any("Missing values after retrieval" in text for text in texts)   # nothing left missing
+    report = next(text for text in texts if text.startswith("Hours interpolated after retrieval:"))
+    assert "nothing missing; interpolated: dry-bulb temperature 18 h" in report
+    assert "What next offers" not in report
 
 
 def test_leaving_solar_missing_is_reported_after_the_run_and_a_fill_offered(make_host):
@@ -195,3 +198,6 @@ def test_short_gaps_left_missing_are_reported_and_interpolation_offered(make_hos
     reports = [event for event in host.snapshot(session_id)["events"]
                if event["data"].get("code") == "DATA_GAPS_AFTER"]
     assert len(reports) == 1                     # the second run left nothing missing
+    done = [event for event in host.snapshot(session_id)["events"]
+            if event["data"].get("code") == "GAPS_INTERPOLATED_AFTER"]
+    assert len(done) == 1 and "interpolated: dry-bulb temperature 18 h" in done[0]["text"]

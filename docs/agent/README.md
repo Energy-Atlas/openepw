@@ -113,7 +113,7 @@ The data-gaps form then opens before the plan review:
   the station's records: interpolate gaps of up to 3 hours (recommended) or leave them missing.
   Typed: "interpolate", "leave short gaps missing".
 - **After a run.** The host lists the values still missing in each file and the hours
-  interpolated (`DATA_GAPS_AFTER`). For a group left wholly missing, What next offers the plan's
+  interpolated (`DATA_GAPS_AFTER`, or `GAPS_INTERPOLATED_AFTER` when nothing is left missing). For a group left wholly missing, What next offers the plan's
   fill source and plans again; for short gaps left missing, it offers to interpolate them.
 
 ## Request parts, the summary and Change

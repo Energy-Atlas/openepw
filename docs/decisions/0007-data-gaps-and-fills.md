@@ -57,7 +57,8 @@ told before the run:
      Open-Meteo surface pressure) applies.
 6. **Hours missing inside a variable are reported** (owner decision 3a).
    - After a job the host lists the missing hours per variable in each file (`DATA_GAPS_AFTER`),
-     and the hours interpolated (item 8).
+     and the hours interpolated (item 8). Where interpolation leaves nothing missing it lists those
+     hours alone (`GAPS_INTERPOLATED_AFTER`).
    - Where a group is wholly missing and the plan offered a source for it, What next offers to
      fill it and plan again. Where short gaps were left missing, it offers to interpolate them.
 7. **Fill sources**: Open-Meteo ERA5 (all variables, no key), Open-Meteo ERA5-Land
